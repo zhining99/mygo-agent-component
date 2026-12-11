@@ -14,6 +14,7 @@ import (
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/zhining99/mygo-agent-component/catalog"
+	"github.com/zhining99/mygo-agent-component/cmd/gallery/previews"
 )
 
 var (
@@ -31,7 +32,8 @@ var (
 		s.Background(paper), s.BorderWidth(0, 1, 0, 0), s.BorderColor(line))
 	cardStyle = s.Of(s.Padding(14), s.Radius(10), s.Background(paper),
 		s.BorderWidth(1), s.BorderColor(line))
-	chipStyle = s.Of(s.Padding(6, 10), s.Radius(999), s.Background(canvas), s.TextColor(muted))
+	chipStyle  = s.Of(s.Padding(6, 10), s.Radius(999), s.Background(canvas), s.TextColor(muted))
+	previewBox = s.Of(s.Padding(10), s.Radius(8), s.Background(canvas), s.MinHeight(72), s.Overflow(s.Clip))
 )
 
 type category struct {
@@ -121,7 +123,7 @@ func view() {
 
 		ui.Column().Style(s.Of(s.Grow(1), s.Height(s.Fill), s.Padding(24), s.Gap(12))).Children(func() {
 			ui.Text("143 个组件，一个 Go 二进制。").Style(s.FontSize(30), s.FontWeight(s.Bold), s.TextColor(ink))
-			ui.Text("按类别浏览全部 Arc Free 条目，点击卡片查看 Go 包、符号和源码位置。").Style(s.TextColor(muted), s.FontSize(14))
+			ui.Text("按类别浏览全部 Arc Free 条目，每张卡片直接渲染组件，点击详情查看 Go 包、符号和源码位置。").Style(s.TextColor(muted), s.FontSize(14))
 			ui.Textf("%d / %d 项", count, len(catalog.Gallery)).Style(s.TextColor(accent), s.FontSize(13))
 
 			ui.ScrollView().Style(s.Of(s.Grow(1), s.Height(s.Fill))).Children(func() {
@@ -131,6 +133,11 @@ func view() {
 							ui.Text(entry.Name).Style(s.FontSize(12), s.TextColor(accent))
 							ui.Text(entry.Title).Style(s.FontSize(15), s.FontWeight(s.Semibold), s.TextColor(ink))
 							ui.Text(entry.Description).Style(s.FontSize(12), s.TextColor(muted), s.MaxLines(2))
+							ui.Box().Style(previewBox).Children(func() {
+								if fn := previews.Make(entry.Name); fn != nil {
+									fn()
+								}
+							})
 							ui.Row().Style(s.Of(s.Gap(8), s.PaddingTop(8))).Children(func() {
 								ui.Text(entry.Symbol).Style(s.Grow(1), s.FontSize(11), s.TextColor(success))
 								ui.Button("详情").OnClick(func() {
@@ -150,6 +157,13 @@ func view() {
 		ui.Text(func() string { return selected.Get().Name }).Style(s.FontSize(12), s.TextColor(accent))
 		ui.Text(func() string { return selected.Get().Title }).Style(s.FontSize(22), s.FontWeight(s.Bold), s.TextColor(ink))
 		ui.Text(func() string { return selected.Get().Description }).Style(s.TextColor(muted))
+		ui.DynamicOn(func() string { return selected.Get().Name }, func(name string) {
+			ui.Box().Style(s.Of(previewBox, s.MinHeight(120))).Children(func() {
+				if fn := previews.Make(name); fn != nil {
+					fn()
+				}
+			})
+		})
 
 		detailRow("类别", func() string {
 			key := selected.Get().Category

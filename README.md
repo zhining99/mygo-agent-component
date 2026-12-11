@@ -6,6 +6,10 @@ Arc 的 Free 组件在 [MyGo](https://mygo.run) 1.0 原生 UI 上的 Go 实现�
 
 ![MyArc 组件目录](./docs/preview.png)
 
+原生窗口会直接渲染每个组件的实时效果：
+
+![MyArc 原生 Gallery](./docs/native-gallery.png)
+
 > 当前阶段：Arc Free 全量清单（121 个组件 + 22 个 blocks）均已落地为 MyGo 1.0 组件，并用 `ui.NewTester` 覆盖交互与 signal 跟随；清单见 [`catalog/`](./catalog)。
 
 ## 为什么是 1.0
@@ -78,7 +82,7 @@ func main() {
 | `components/` | 按类别划分的组件实现 |
 | `blocks/` | 完整页面块 |
 | `catalog/` | Arc Free 全量清单、上游 `registry.json` 与生成工具 |
-| `cmd/gallery/` | 与网页目录一致的原生窗口：搜索、分类、143 项卡片与详情弹窗 |
+| `cmd/gallery/` | 与网页目录一致的原生窗口：搜索、分类、143 项实时组件预览与详情弹窗 |
 | `docs/` | GitHub Pages 静态组件目录与预览图 |
 | `AGENTS.md` | 改组件时必须遵守的用例与护栏 |
 
