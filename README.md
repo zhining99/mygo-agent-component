@@ -78,7 +78,7 @@ func main() {
 | `components/` | 按类别划分的组件实现 |
 | `blocks/` | 完整页面块 |
 | `catalog/` | Arc Free 全量清单、上游 `registry.json` 与生成工具 |
-| `cmd/gallery/` | 可运行的组件预览 |
+| `cmd/gallery/` | 与网页目录一致的原生窗口：搜索、分类、143 项卡片与详情弹窗 |
 | `docs/` | GitHub Pages 静态组件目录与预览图 |
 | `AGENTS.md` | 改组件时必须遵守的用例与护栏 |
 
