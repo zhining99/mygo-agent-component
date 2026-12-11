@@ -1,51 +1,61 @@
-# MyGo UI 组件库
+# MyArc
 
-面向 [MyGo](https://github.com/egoist/mygo) 原生 UI 的组件库文档与示例索引。组件以纯 Go 绘制在 GPU 上，不依赖 HTML、JavaScript 或 WebView；设计语言来自 [Lobe UI](https://github.com/lobehub/lobe-ui)，明暗主题与设计 token 内置。
+Arc 的 Free 组件在 [MyGo](https://mygo.run) 1.0 原生 UI 上的 Go 实现。名字取 **MyGo + Arc**；设计、交互与文案结构参考 [Arc UI](https://uiarc.dev)，底层完全使用 MyGo 1.0 的 retained UI：视图只运行一次，状态由 signal 驱动。
 
-> **仓库现状**：本仓库目前只包含文档，尚无组件源码。下文的组件清单与代码示例来自上游实现 [lobehub/lobe-mygo](https://github.com/lobehub/lobe-mygo)（基于 `github.com/egoist/mygo` v0.10.0，Go 1.27.3）；可运行 Demo 也在该仓库的 [`catalog/`](https://github.com/lobehub/lobe-mygo/tree/main/catalog) 目录中。
+> 当前阶段：Arc Free 全量清单（121 个组件 + 22 个 blocks）均已落地为 MyGo 1.0 组件，并用 `ui.NewTester` 覆盖交互与 signal 跟随；清单见 [`catalog/`](./catalog)。
 
-## 环境要求
+## 为什么是 1.0
 
-- Go 1.27 及以上
-- `github.com/egoist/mygo` v0.10.0
-- 组件库 `github.com/lobehub/lobe-mygo`
+MyGo 1.0 beta 把 0.x 的立即模式视图（`func(c *ui.Context)` 每帧重跑）换成了 retained + signals：
 
-## 安装
+- 视图是 `func()`，只在窗口打开时运行一次；
+- 状态放进 `ui.NewSignal` / `ui.NewMemo`；
+- 属性可以传值，也可以传函数、signal 或 memo，只有读取了变化 signal 的绑定会重新求值；
+- 结构变化用 `ui.Show`、`ui.For`、`ui.Dynamic`；
+- 外观由 `style` 包的属性描述，用 `s.Of` 组合复用。
+
+MyArc 的组件全部遵循这套模型：不会在视图体里读取 signal，也不会依赖每帧重建。
+
+## 依赖
+
+- Go 1.27.3+
+- `github.com/egoist/mygo v1.0.0-beta.11`（1.0 正式版尚未发布）
 
 ```bash
-go get github.com/lobehub/lobe-mygo
+go get github.com/zhining99/mygo-agent-component
 ```
 
-## 第一个窗口
+## 快速开始
 
 ```go
 package main
 
 import (
-	"fmt"
 	"log"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
-	"github.com/lobehub/lobe-mygo/pkg/action"
-	"github.com/lobehub/lobe-mygo/pkg/theme"
+	s "github.com/egoist/mygo/style"
+	myarc "github.com/zhining99/mygo-agent-component"
 )
 
-var count int
-
-func view(c *ui.Context) {
-	theme.Apply(c)
-	ui.Column(c).Fill().Center().Gap(12).Background(theme.TokensOf(c).BgContainer).Children(func() {
-		if action.Button(c, "Hello Lobe", action.ButtonProps{Variant: action.Primary}).Clicked() {
-			count++
-		}
-		ui.Text(c, fmt.Sprintf("Clicked %d times", count))
+func view() {
+	count := ui.NewSignal(0)
+	ui.Column().Style(s.Of(
+		s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Gap(12),
+	)).Children(func() {
+		ui.Textf("%d", count)
+		myarc.Button("Increment", myarc.ButtonProps{
+			Variant: myarc.VariantDefault,
+			Size:    myarc.SizeMD,
+			OnClick: func() { count.Update(func(n int) int { return n + 1 }) },
+		})
 	})
 }
 
 func main() {
 	mygo.App.WhenReady(func() {
-		mygo.NewWindow(mygo.WindowOptions{Title: "Hello Lobe", Width: 480, Height: 320, Content: ui.View(view)})
+		mygo.NewWindow(mygo.WindowOptions{Title: "MyArc", Content: ui.View(view)})
 	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)
@@ -53,63 +63,38 @@ func main() {
 }
 ```
 
-要点：
+`count` 变化时只有 `ui.Textf` 的绑定重新运行；按钮本身不会重建。
 
-- `view` 是每帧调用的视图函数，状态放在你自己的变量里（如 `count`），通过 `Clicked()` 等返回值处理交互。
-- 每个视图顶部调用 `theme.Apply(c)`，跟随系统切换明暗主题；用 `theme.TokensOf(c)` 读取当前 token（如 `BgContainer`、`TextSecondary`）。
-- 布局使用 `ui.Column` / `ui.Row` / `ui.Text` 等 MyGo 原生 UI 组件，链式设置 `Gap`、`Fill`、`Center`、`Width` 等属性。
+## 目录
 
-## 组件索引
-
-| 包 | 组件 |
+| 路径 | 内容 |
 | --- | --- |
-| `pkg/action` | Button、ActionIcon、ActionIconGroup、CopyButton、Segmented |
-| `pkg/field` | Input、TextArea、InputNumber、InputPassword、InputOTP、Select、AutoComplete、SearchBar、HotkeyInput、EditableText、DatePicker、Calendar、Upload |
-| `pkg/choice` | Checkbox、RadioGroup、Switch、Slider、Rate、ToggleGroup、ColorSwatches、ColorPicker、ImageSelect |
-| `pkg/display` | Text、Tag、Avatar、GroupAvatar、AgentAvatar、Icon、Hotkey、Image、List、Accordion、Empty、Skeleton |
-| `pkg/feedback` | Alert、Badge、Progress、Spin、Result、Modal、Drawer、Toast、FloatingPanel、FloatingSheet |
-| `pkg/overlay` | Tooltip、Popover、DropdownMenu、ContextMenu |
-| `pkg/nav` | Tabs、Pagination、Breadcrumb、Steps、Burger |
-| `pkg/layout` | Block、Grid、Divider、ScrollArea、DraggablePanel、Header、SideNav、DraggableSideNav、Layout、GuideCard、SortableList |
-| `pkg/code` | Highlighter、Snippet、QRCode |
-| `pkg/markdown` | Markdown（支持流式输出） |
-| `pkg/theme` | 明暗主题 token、尺寸、阴影 |
-| `pkg/motion` | 弹簧动画、缓动、过渡 |
-| `pkg/lucide` | Lucide 图标（2,300+ 个） |
+| `foundation.go` | 变体、尺寸、圆角、焦点环、卡片等共享样式属性 |
+| `motion.go` | Arc 的动效时长与过渡 |
+| `components/` | 按类别划分的组件实现 |
+| `blocks/` | 完整页面块 |
+| `catalog/` | Arc Free 全量清单、上游 `registry.json` 与生成工具 |
+| `cmd/gallery/` | 可运行的组件预览 |
+| `AGENTS.md` | 改组件时必须遵守的用例与护栏 |
 
-## 常用模式
+## 组件清单
 
-### 输入绑定
-
-`field` 包组件通过指针绑定状态，每帧读取变量即可：
-
-```go
-func Basic(c *ui.Context) {
-	ui.Column(c).Gap(12).Width(320).Children(func() {
-		field.Input(c, &query, field.InputProps{Placeholder: "Search", Prefix: lucide.Search()})
-		field.Input(c, &email, field.InputProps{Placeholder: "Email", Invalid: email != "" && !validEmail(email)})
-	})
-}
-```
-
-### 组件文案与国际化
-
-组件自带英文和简体中文文案，随应用的 MyGo catalog 语言设置切换；自定义文案使用 `lobe.<key>` 覆盖，参见上游 `pkg/internal/l10n/messages/en.json`。
-
-### 本地查看 Demo
-
-在 lobe-mygo 仓库中可运行原生组件目录与文档站：
+Arc Free 的 121 个组件与 22 个 blocks 全部登记在 `catalog/catalog.go`，由上游 MIT 仓库的 `registry.json` 生成，当前全部标记为 `Ready`。可用下面的命令刷新：
 
 ```bash
-go run ./catalog            # 原生组件目录窗口
-go run ./catalog button/basic
-go run ./examples/desktop   # 桌面应用示例
-bun install && bun run dev  # 文档站（WebAssembly 实时 Demo）
+go generate ./catalog
 ```
 
-## 链接
+新增或改动组件时，先按 `AGENTS.md` 写用例，再更新 `catalog/status.json` 并重新生成清单。
 
-- [MyGo](https://github.com/egoist/mygo) — 原生 UI 框架
-- [Lobe MyGo](https://github.com/lobehub/lobe-mygo) — 组件库实现与 Catalog
-- [在线文档](https://mygo.lobehub.com) — 组件 Demo 与 API 表
-- [Lobe UI](https://github.com/lobehub/lobe-ui) — 设计语言来源
+## 验证
+
+```bash
+go build ./...
+go test ./...
+go run ./cmd/gallery
+```
+
+## 许可与来源
+
+Arc Free 源码为 MIT（Copyright © 2026 Elia Kuratli）。MyArc 保留其许可声明与署名，见 [`NOTICE`](./NOTICE) 与 [`LICENSE`](./LICENSE)。Pro 组件不在本仓库范围内。

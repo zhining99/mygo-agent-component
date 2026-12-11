@@ -1,0 +1,14 @@
+MyArc — Arc-inspired components for MyGo 1.0.
+
+This project is inspired by and partially derived from Arc UI's free,
+MIT-licensed component library:
+
+    Arc UI
+    Copyright (c) 2026 Elia Kuratli
+    Source: https://github.com/kuratlielia/uiarc
+
+The upstream registry snapshot used to generate catalog/catalog.go is
+catalog/registry.json and remains under the MIT license below.
+
+MyGo is Copyright (c) EGOIST and is also MIT licensed:
+    https://github.com/egoist/mygo
