@@ -2,6 +2,10 @@
 
 Arc 的 Free 组件在 [MyGo](https://mygo.run) 1.0 原生 UI 上的 Go 实现。名字取 **MyGo + Arc**；设计、交互与文案结构参考 [Arc UI](https://uiarc.dev)，底层完全使用 MyGo 1.0 的 retained UI：视图只运行一次，状态由 signal 驱动。
 
+[在线组件目录](https://zhining99.github.io/mygo-agent-component/) 列出全部 143 项，按类别筛选，点击可查看 Go 包、符号和源码位置。
+
+![MyArc 组件目录](./docs/preview.png)
+
 > 当前阶段：Arc Free 全量清单（121 个组件 + 22 个 blocks）均已落地为 MyGo 1.0 组件，并用 `ui.NewTester` 覆盖交互与 signal 跟随；清单见 [`catalog/`](./catalog)。
 
 ## 为什么是 1.0
@@ -75,6 +79,7 @@ func main() {
 | `blocks/` | 完整页面块 |
 | `catalog/` | Arc Free 全量清单、上游 `registry.json` 与生成工具 |
 | `cmd/gallery/` | 可运行的组件预览 |
+| `docs/` | GitHub Pages 静态组件目录与预览图 |
 | `AGENTS.md` | 改组件时必须遵守的用例与护栏 |
 
 ## 组件清单
