@@ -92,6 +92,10 @@ go generate ./catalog
 
 新增或改动组件时，先按 `AGENTS.md` 写用例，再更新 `catalog/status.json` 并重新生成清单。
 
+## 在线目录发布
+
+`docs/` 是静态站点源码；每次推送到 `main` 都会由 `.github/workflows/pages.yml` 发布到 `gh-pages` 分支。首次使用需在仓库 Settings → Pages → Build and deployment，把 Source 设为 “Deploy from a branch”，分支选 `gh-pages`、目录选 `/ (root)`。
+
 ## 验证
 
 ```bash
